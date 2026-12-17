@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hóspedes do hotel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#eef1ef;--surface:#fff;--ink:#17231f;--mute:#5d6b66;--line:#d3dbd7;--pine:#1f4a44;--pine-ink:#fff;--brass:#a8741f;--brass-bg:#f6ead2;--free-bg:#e4efe9;--danger:#a3322b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111917;--surface:#1a2522;--ink:#e8efec;--mute:#9aaaa4;--line:#2d3c37;--pine:#7fc4b6;--pine-ink:#0f1c19;--brass:#e0b565;--brass-bg:#3a2f18;--free-bg:#1d2e29;--danger:#ff8f86;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111917;--surface:#1a2522;--ink:#e8efec;--mute:#9aaaa4;--line:#2d3c37;--pine:#7fc4b6;--pine-ink:#0f1c19;--brass:#e0b565;--brass-bg:#3a2f18;--free-bg:#1d2e29;--danger:#ff8f86;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 18px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:130px}
+.stat b{display:block;font-size:1.4rem}
+.stat span{color:var(--mute);font-size:.85rem}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+.tools input{flex:1 1 220px;width:auto}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--brass);outline-offset:1px}
+.chips{display:flex;gap:6px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;font-weight:600}
+button.on{background:var(--pine);color:var(--pine-ink);border-color:var(--pine)}
+button.primary{background:var(--pine);color:var(--pine-ink);border-color:var(--pine)}
+button.danger{color:var(--danger);border-color:var(--danger)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.room{text-align:left;background:var(--free-bg);border:1px solid var(--line);border-left:6px solid var(--pine);border-radius:10px;padding:12px 14px;min-height:112px;display:flex;flex-direction:column;gap:2px}
+.room.busy{background:var(--brass-bg);border-left-color:var(--brass)}
+.room .n{font-size:1.5rem;font-weight:700;line-height:1.1}
+.room .who{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room .meta{color:var(--mute);font-size:.85rem}
+.room .note{font-size:.8rem;color:var(--mute);margin-top:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{grid-column:1/-1;color:var(--mute);padding:24px 0}
+.scrim{position:fixed;inset:0;background:rgba(10,20,17,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.scrim.open{display:flex}
+.panel{background:var(--surface);width:100%;max-width:520px;max-height:100%;overflow:auto;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+@media(min-width:640px){.scrim{align-items:center}.panel{border-radius:16px}}
+.panel h2{margin:0 0 14px;font-size:1.3rem}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 4px}
+textarea{min-height:90px;resize:vertical}
+.err{color:var(--danger);font-size:.85rem;min-height:1.1em;margin-top:3px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.actions .sp{flex:1}
+.hint{color:var(--mute);font-size:.8rem;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Hóspedes do hotel</h1>
+  <p class="sub">22 quartos. Toque em um quarto para registrar ou editar a ficha.</p>
+  <div class="stats">
+    <div class="stat"><b id="sOc">0</b><span>quartos ocupados</span></div>
+    <div class="stat"><b id="sLv">22</b><span>quartos livres</span></div>
+    <div class="stat"><b id="sTot">R$ 0,00</b><span>total recebido</span></div>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar por nome, CPF ou quarto" aria-label="Buscar">
+    <div class="chips" role="group" aria-label="Filtrar quartos">
+      <button class="on" data-f="todos">Todos</button>
+      <button data-f="ocupados">Ocupados</button>
+      <button data-f="livres">Livres</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="hint">Os dados ficam salvos neste navegador e neste aparelho. O PDF de cada ficha é gerado pelo botão "Baixar PDF" dentro do quarto. Para usar em outro computador, os registros precisam ser copiados manualmente.</p>
+</div>
+
+<div class="scrim" id="scrim">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pt">
+    <h2 id="pt"></h2>
+    <label for="fNome">Nome do hóspede</label>
+    <input id="fNome" autocomplete="off">
+    <div class="row">
+      <div><label for="fCpf">CPF</label><input id="fCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"><div class="err" id="eCpf"></div></div>
+      <div><label for="fVal">Valor pago (R$)</label><input id="fVal" inputmode="decimal" placeholder="0,00"></div>
+    </div>
+    <label for="fTel">Telefone</label>
+    <input id="fTel" type="tel" inputmode="tel" placeholder="(00) 00000-0000" maxlength="15">
+    <div class="err" id="eTel"></div>
+    <label for="fFun">Funcionário que fez a ficha</label>
+    <input id="fFun" autocomplete="off">
+    <label for="fNot">Anotações do quarto</label>
+    <textarea id="fNot"></textarea>
+    <div class="err" id="eGeral"></div>
+    <div class="actions">
+      <button class="primary" id="bSalvar">Salvar ficha</button>
+      <button id="bPdf">Baixar PDF</button>
+      <button id="bCancelar">Fechar</button>
+      <span class="sp"></span>
+      <button class="danger" id="bLiberar">Liberar quarto</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+var KEY="hotel-quartos-v1";
+var rooms=[];for(var i=1;i<=22;i++){rooms.push(i)}
+var data={},filtro="todos",atual=null,confirmando=false;
+try{var raw=localStorage.getItem(KEY);if(raw){data=JSON.parse(raw)||{}}}catch(e){data={}}
+function salvar(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+(function(){var m=false;Object.keys(data).forEach(function(k){var n=Number(k),t=0;if(n>=101&&n<=111)t=n-100;else if(n>=201&&n<=211)t=n-189;if(t){data[t]=data[k];delete data[k];m=true}});if(m)salvar()})();
+function $(id){return document.getElementById(id)}
+function brl(n){return (Number(n)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function maskCpf(v){v=v.replace(/\D/g,"").slice(0,11);return v.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2")}
+function cpfOk(c){c=c.replace(/\D/g,"");if(c.length!==11||/^(\d)\1+$/.test(c))return false;
+for(var t=9;t<11;t++){var s=0;for(var i=0;i<t;i++)s+=c[i]*(t+1-i);var d=(s*10)%11%10;if(d!=c[t])return false}return true}
+function parseVal(s){s=String(s).trim();if(!s)return 0;s=s.replace(/[^\d,.-]/g,"");if(s.indexOf(",")>-1)s=s.replace(/\./g,"").replace(",",".");var n=parseFloat(s);return isNaN(n)?0:n}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ocupado(n){return !!(data[n]&&data[n].nome)}
+
+function render(){
+  var q=$("q").value.trim().toLowerCase(),qd=q.replace(/\D/g,""),html="",oc=0,tot=0,shown=0;
+  rooms.forEach(function(n){
+    var r=data[n]||{},busy=ocupado(n);
+    if(busy){oc++;tot+=Number(r.valor)||0}
+    if(filtro==="ocupados"&&!busy)return;if(filtro==="livres"&&busy)return;
+    if(q){var hay=(String(n)+" "+(r.nome||"")+" "+(r.cpf||"")+" "+(r.tel||"")).toLowerCase();
+      if(hay.indexOf(q)<0&&!(qd&&((r.cpf||"").replace(/\D/g,"").indexOf(qd)>-1||(r.tel||"").replace(/\D/g,"").indexOf(qd)>-1)))return}
+    shown++;
+    html+='<button class="room'+(busy?" busy":"")+'" data-n="'+n+'"><span class="n">'+n+'</span>'+
+      (busy?'<span class="who">'+esc(r.nome)+'</span><span class="meta">'+brl(r.valor)+' · '+esc(r.funcionario||"sem funcionário")+'</span>':'<span class="who">Livre</span>')+
+      (r.notas?'<span class="note">'+esc(r.notas)+'</span>':'')+'</button>';
+  });
+  $("grid").innerHTML=html||'<div class="empty">Nenhum quarto encontrado para essa busca.</div>';
+  $("sOc").textContent=oc;$("sLv").textContent=rooms.length-oc;$("sTot").textContent=brl(tot);
+}
+function abrir(n){
+  atual=n;confirmando=false;var r=data[n]||{};
+  $("pt").textContent="Quarto "+n;
+  $("fNome").value=r.nome||"";$("fCpf").value=r.cpf||"";$("fVal").value=r.valor?String(r.valor).replace(".",","):"";
+  $("fFun").value=r.funcionario||"";$("fTel").value=r.tel||"";$("eTel").textContent="";$("fNot").value=r.notas||"";
+  $("eCpf").textContent="";$("eGeral").textContent="";$("bLiberar").textContent="Liberar quarto";
+  $("bLiberar").style.display=ocupado(n)?"":"none";$("bPdf").style.display=ocupado(n)?"":"none";
+  $("scrim").classList.add("open");$("fNome").focus();
+}
+function fechar(){$("scrim").classList.remove("open");atual=null}
+$("grid").addEventListener("click",function(e){var b=e.target.closest(".room");if(b)abrir(Number(b.dataset.n))});
+$("q").addEventListener("input",render);
+document.querySelectorAll(".chips button").forEach(function(b){b.addEventListener("click",function(){
+  filtro=b.dataset.f;document.querySelectorAll(".chips button").forEach(function(x){x.classList.toggle("on",x===b)});render()})});
+$("fCpf").addEventListener("input",function(){this.value=maskCpf(this.value);$("eCpf").textContent=""});
+$("bCancelar").addEventListener("click",fechar);
+$("scrim").addEventListener("click",function(e){if(e.target===this)fechar()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")fechar()});
+function gravar(){
+  var nome=$("fNome").value.trim(),cpf=$("fCpf").value.trim(),tel=$("fTel").value.trim(),fun=$("fFun").value.trim(),notas=$("fNot").value.trim(),val=parseVal($("fVal").value);
+  $("eCpf").textContent="";$("eGeral").textContent="";$("eTel").textContent="";
+  if(tel&&!/^\d{10,11}$/.test(tel.replace(/\D/g,""))){$("eTel").textContent="Telefone inválido. Use DDD + número.";$("fTel").focus();return}
+  if(nome){
+    if(!cpfOk(cpf)){$("eCpf").textContent="CPF inválido. Confira os 11 números.";$("fCpf").focus();return}
+    if(!fun){$("eGeral").textContent="Informe o funcionário que fez a ficha.";$("fFun").focus();return}
+  }
+  var antigo=data[atual]||{};
+  data[atual]={nome:nome,cpf:nome?cpf:"",tel:tel,valor:nome?val:0,funcionario:fun,notas:notas,entrada:nome?(antigo.entrada||new Date().toISOString()):""};
+  salvar();render();return true}
+$("bSalvar").addEventListener("click",function(){if(gravar())fechar()});
+function maskTel(v){v=v.replace(/\D/g,"").slice(0,11);if(v.length>10)return v.replace(/(\d{2})(\d{5})(\d{0,4})/,"($1) $2-$3");if(v.length>6)return v.replace(/(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3");if(v.length>2)return v.replace(/(\d{2})(\d+)/,"($1) $2");return v}
+$("fTel").addEventListener("input",function(){this.value=maskTel(this.value);$("eTel").textContent=""});
+async function pdf(){
+  if(!$("fNome").value.trim()){$("eGeral").textContent="Preencha o nome do hóspede para gerar o PDF.";return}
+  if(!gravar())return;
+  var n=atual,r=data[n];
+  try{
+    var dl=await claude.use("downloads");
+    if(!dl||!window.jspdf){$("eGeral").textContent="O download de PDF não está disponível aqui.";return}
+    var d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),y=24;
+    d.setFont("helvetica","bold");d.setFontSize(18);d.text("Ficha de hóspede",20,y);
+    d.setFontSize(12);d.text("Quarto "+n,190,y,{align:"right"});
+    y+=4;d.setDrawColor(31,74,68);d.setLineWidth(.6);d.line(20,y,190,y);y+=12;
+    var campos=[["Nome",r.nome],["CPF",r.cpf],["Telefone",r.tel||"Não informado"],["Valor pago",brl(r.valor).replace(/\u00a0/g," ")],["Funcionário",r.funcionario],["Registrado em",new Date(r.entrada).toLocaleString("pt-BR")]];
+    campos.forEach(function(c){
+      d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(93,107,102);d.text(c[0],20,y);
+      d.setFont("helvetica","normal");d.setFontSize(12);d.setTextColor(23,35,31);
+      var ls=d.splitTextToSize(String(c[1]),125);d.text(ls,65,y);y+=ls.length*6+4;
+    });
+    y+=2;d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(93,107,102);d.text("Anotações",20,y);y+=6;
+    d.setFont("helvetica","normal");d.setFontSize(12);d.setTextColor(23,35,31);
+    var nl=d.splitTextToSize(r.notas||"Sem anotações.",170);
+    nl.forEach(function(l){if(y>280){d.addPage();y=20}d.text(l,20,y);y+=6});
+    var slug=r.nome.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase();
+    await dl.save({filename:"ficha-quarto-"+n+"-"+slug+".pdf",data:d.output("arraybuffer")});
+  }catch(e){
+    if(e&&e.code==="declined")return;
+    $("eGeral").textContent="Não foi possível gerar o PDF. Tente de novo.";
+  }
+}
+$("bPdf").addEventListener("click",pdf);
+$("bLiberar").addEventListener("click",function(){
+  if(!confirmando){confirmando=true;this.textContent="Confirmar: apagar hóspede e valor";return}
+  var notas=(data[atual]||{}).notas||"";
+  data[atual]={nome:"",cpf:"",valor:0,funcionario:"",notas:notas,entrada:""};
+  salvar();fechar();render();
+});
+render();
+</script>
+</body>
+</html>
