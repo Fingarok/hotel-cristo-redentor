@@ -184,21 +184,23 @@ function indisponivel(n){return !!(data[n]&&data[n].indisponivel)&&!ocupado(n)}
 function pessoas(r){return r&&r.nome?[{nome:r.nome,cpf:r.cpf,tel:r.tel}].concat(r.outros||[]):[]}
 
 function render(){
-  var q=$("q").value.trim().toLowerCase(),qd=q.replace(/\D/g,""),html="",oc=0,ind=0,limp=0,tot=0,shown=0;
+  var q=$("q").value.trim().toLowerCase(),qd=q.replace(/\D/g,""),html="",oc=0,ind=0,limp=0,lv=0,tot=0,shown=0;
   rooms.forEach(function(n){
     var r=data[n]||{},busy=ocupado(n),off=indisponivel(n),ps=pessoas(r);
     if(busy){oc++;tot+=Number(r.valor)||0}if(off)ind++;if(r.limpeza)limp++;
-    if(filtro==="ocupados"&&!busy)return;if(filtro==="livres"&&(busy||off))return;if(filtro==="indisponiveis"&&!off)return;if(filtro==="limpeza"&&!r.limpeza)return;
+    // Livre = pronto para receber hóspede: sem hóspede, disponível e limpo.
+    var livre=!busy&&!off&&!r.limpeza;if(livre)lv++;
+    if(filtro==="ocupados"&&!busy)return;if(filtro==="livres"&&!livre)return;if(filtro==="indisponiveis"&&!off)return;if(filtro==="limpeza"&&!r.limpeza)return;
     if(q){var hay=[n].concat(ps.map(function(p){return p.nome+" "+(p.cpf||"")+" "+(p.tel||"")})).join(" ").toLowerCase();
       if(hay.indexOf(q)<0&&!(qd&&ps.some(function(p){return (p.cpf||"").replace(/\D/g,"").indexOf(qd)>-1||(p.tel||"").replace(/\D/g,"").indexOf(qd)>-1})))return}
     shown++;
     html+='<button class="room'+(busy?" busy":off?" off":"")+'" data-n="'+n+'"><span class="n">'+n+'</span>'+
-      (busy?'<span class="who">'+esc(r.nome)+'</span>'+(ps.length>1?'<span class="meta">+ '+(ps.length-1)+(ps.length>2?' acompanhantes':' acompanhante')+'</span>':'')+'<span class="meta">'+brl(r.valor)+(r.pagamento?' · '+esc(r.pagamento):'')+'</span>':'<span class="who">'+(off?'Indisponível':'Livre')+'</span>')+
+      (busy?'<span class="who">'+esc(r.nome)+'</span>'+(ps.length>1?'<span class="meta">+ '+(ps.length-1)+(ps.length>2?' acompanhantes':' acompanhante')+'</span>':'')+'<span class="meta">'+brl(r.valor)+(r.pagamento?' · '+esc(r.pagamento):'')+'</span>':'<span class="who">'+(off?'Indisponível':livre?'Livre':'Aguardando limpeza')+'</span>')+
       (r.limpeza?'<span class="clean">Precisa de limpeza</span>':'')+
       (r.notas?'<span class="note">'+esc(r.notas)+'</span>':'')+'</button>';
   });
   $("grid").innerHTML=html||'<div class="empty">Nenhum quarto encontrado para essa busca.</div>';
-  $("sOc").textContent=oc;$("sLv").textContent=rooms.length-oc-ind;$("sInd").textContent=ind;$("sLimp").textContent=limp;$("sTot").textContent=brl(tot);
+  $("sOc").textContent=oc;$("sLv").textContent=lv;$("sInd").textContent=ind;$("sLimp").textContent=limp;$("sTot").textContent=brl(tot);
 }
 function numerar(){document.querySelectorAll("#extras .guest").forEach(function(g,i){
   var t="Hóspede "+(i+2);g.setAttribute("aria-label",t);g.querySelector("b").textContent=t;g.querySelector(".top button").setAttribute("aria-label","Remover "+t)})}
