@@ -59,6 +59,12 @@ textarea{min-height:90px;resize:vertical}
 .hist p{margin:2px 0;font-size:.9rem;color:var(--mute)}
 .hist p.who{color:var(--ink);font-size:1rem;font-weight:600}
 .hist button{margin-top:8px;padding:6px 10px;font-size:.85rem}
+.check{display:flex;align-items:center;gap:10px;margin:16px 0 0;cursor:pointer}
+.check input{width:22px;height:22px;margin:0;accent-color:var(--pine)}
+.sec{font-weight:700;margin:20px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.dica{color:var(--mute);font-size:.8rem;margin:4px 0 0}
+.room .clean{font-size:.8rem;font-weight:700;color:var(--danger)}
+@media(max-width:420px){.row{grid-template-columns:1fr}}
 .hint{color:var(--mute);font-size:.8rem;margin-top:24px}
 </style>
 </head>
@@ -70,6 +76,7 @@ textarea{min-height:90px;resize:vertical}
     <div class="stat"><b id="sOc">0</b><span>quartos ocupados</span></div>
     <div class="stat"><b id="sLv">22</b><span>quartos livres</span></div>
     <div class="stat"><b id="sInd">0</b><span>indisponíveis</span></div>
+    <div class="stat"><b id="sLimp">0</b><span>precisam de limpeza</span></div>
     <div class="stat"><b id="sTot">R$ 0,00</b><span>total recebido</span></div>
   </div>
   <div class="tools">
@@ -79,6 +86,7 @@ textarea{min-height:90px;resize:vertical}
       <button data-f="ocupados">Ocupados</button>
       <button data-f="livres">Livres</button>
       <button data-f="indisponiveis">Indisponíveis</button>
+      <button data-f="limpeza">Limpeza</button>
     </div>
     <button id="bHistGeral">Histórico</button>
   </div>
@@ -95,16 +103,28 @@ textarea{min-height:90px;resize:vertical}
     <input id="fNome" autocomplete="off">
     <div class="row">
       <div><label for="fCpf">CPF</label><input id="fCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"><div class="err" id="eCpf"></div></div>
-      <div><label for="fVal">Valor pago (R$)</label><input id="fVal" inputmode="decimal" placeholder="0,00"></div>
+      <div><label for="fTel">Telefone</label><input id="fTel" type="tel" inputmode="tel" placeholder="(00) 00000-0000" maxlength="15"><div class="err" id="eTel"></div></div>
     </div>
-    <label for="fTel">Telefone</label>
-    <input id="fTel" type="tel" inputmode="tel" placeholder="(00) 00000-0000" maxlength="15">
-    <div class="err" id="eTel"></div>
     <div id="extras"></div>
     <button type="button" id="bAdd">+ Adicionar outra pessoa</button>
-    <label for="fFun">Funcionário que fez a ficha</label>
-    <input id="fFun" autocomplete="off">
+    <p class="sec">Pagamento</p>
+    <div class="row">
+      <div><label for="fVal">Valor pago (R$)</label><input id="fVal" inputmode="decimal" placeholder="0,00"></div>
+      <div><label for="fPag">Forma de pagamento</label><select id="fPag"><option value="">Selecione</option><option>Pix</option><option>Cartão</option><option>Espécie</option></select></div>
     </div>
+    <p class="sec">Check-in</p>
+    <div class="row">
+      <div><label for="fEnt">Data e hora</label><input id="fEnt" type="datetime-local" step="60"></div>
+      <div><label for="fFun">Funcionário do check-in</label><input id="fFun" autocomplete="off"></div>
+    </div>
+    <p class="sec">Check-out</p>
+    <div class="row">
+      <div><label for="fSai">Data e hora</label><input id="fSai" type="datetime-local" step="60"></div>
+      <div><label for="fFunS">Funcionário do check-out</label><input id="fFunS" autocomplete="off"></div>
+    </div>
+    <p class="dica">Obrigatório só para liberar o quarto. Sem data, vale a hora em que o quarto for liberado.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="fLimp"> Quarto precisa de limpeza</label>
     <label for="fNot">Anotações do quarto</label>
     <textarea id="fNot"></textarea>
     <div class="err" id="eGeral"></div>
@@ -142,14 +162,17 @@ function salvar(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
 var HKEY="hotel-historico-v1";
 function lerHist(){try{var h=JSON.parse(localStorage.getItem(HKEY));return Array.isArray(h)?h:[]}catch(e){return[]}}
 // Guarda a estadia atual do quarto no histórico. Devolve false se o navegador não conseguiu salvar.
-function arquivar(n){
-  var r=data[n],h=lerHist();
-  h.push({quarto:n,nome:r.nome,cpf:r.cpf,tel:r.tel||"",valor:r.valor,funcionario:r.funcionario,outros:r.outros||[],notas:r.notas||"",entrada:r.entrada,saida:new Date().toISOString()});
+function arquivar(n,r){
+  var h=lerHist();
+  h.push({quarto:n,nome:r.nome,cpf:r.cpf,tel:r.tel||"",valor:r.valor,pagamento:r.pagamento||"",funcionario:r.funcionario,funcSaida:r.funcSaida,outros:r.outros||[],notas:r.notas||"",entrada:r.entrada,saida:r.saida});
   try{localStorage.setItem(HKEY,JSON.stringify(h));return true}catch(e){return false}
 }
 var ERRO_HIST="Não foi possível salvar o histórico neste navegador. O quarto não foi liberado.";
 function $(id){return document.getElementById(id)}
 function dataHora(s){return s?new Date(s).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"não informado"}
+// Conversão entre o campo datetime-local (hora local) e a data guardada (ISO).
+function paraCampo(iso){if(!iso)return"";var d=new Date(iso);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function doCampo(v){return v?new Date(v).toISOString():""}
 function brl(n){return (Number(n)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function maskCpf(v){v=v.replace(/\D/g,"").slice(0,11);return v.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2")}
 function cpfOk(c){c=c.replace(/\D/g,"");if(c.length!==11||/^(\d)\1+$/.test(c))return false;
@@ -161,20 +184,21 @@ function indisponivel(n){return !!(data[n]&&data[n].indisponivel)&&!ocupado(n)}
 function pessoas(r){return r&&r.nome?[{nome:r.nome,cpf:r.cpf,tel:r.tel}].concat(r.outros||[]):[]}
 
 function render(){
-  var q=$("q").value.trim().toLowerCase(),qd=q.replace(/\D/g,""),html="",oc=0,ind=0,tot=0,shown=0;
+  var q=$("q").value.trim().toLowerCase(),qd=q.replace(/\D/g,""),html="",oc=0,ind=0,limp=0,tot=0,shown=0;
   rooms.forEach(function(n){
     var r=data[n]||{},busy=ocupado(n),off=indisponivel(n),ps=pessoas(r);
-    if(busy){oc++;tot+=Number(r.valor)||0}if(off)ind++;
-    if(filtro==="ocupados"&&!busy)return;if(filtro==="livres"&&(busy||off))return;if(filtro==="indisponiveis"&&!off)return;
+    if(busy){oc++;tot+=Number(r.valor)||0}if(off)ind++;if(r.limpeza)limp++;
+    if(filtro==="ocupados"&&!busy)return;if(filtro==="livres"&&(busy||off))return;if(filtro==="indisponiveis"&&!off)return;if(filtro==="limpeza"&&!r.limpeza)return;
     if(q){var hay=[n].concat(ps.map(function(p){return p.nome+" "+(p.cpf||"")+" "+(p.tel||"")})).join(" ").toLowerCase();
       if(hay.indexOf(q)<0&&!(qd&&ps.some(function(p){return (p.cpf||"").replace(/\D/g,"").indexOf(qd)>-1||(p.tel||"").replace(/\D/g,"").indexOf(qd)>-1})))return}
     shown++;
     html+='<button class="room'+(busy?" busy":off?" off":"")+'" data-n="'+n+'"><span class="n">'+n+'</span>'+
-      (busy?'<span class="who">'+esc(r.nome)+'</span>'+(ps.length>1?'<span class="meta">+ '+(ps.length-1)+(ps.length>2?' acompanhantes':' acompanhante')+'</span>':'')+'<span class="meta">'+brl(r.valor)+' · '+esc(r.funcionario||"sem funcionário")+'</span>':'<span class="who">'+(off?'Indisponível':'Livre')+'</span>')+
+      (busy?'<span class="who">'+esc(r.nome)+'</span>'+(ps.length>1?'<span class="meta">+ '+(ps.length-1)+(ps.length>2?' acompanhantes':' acompanhante')+'</span>':'')+'<span class="meta">'+brl(r.valor)+(r.pagamento?' · '+esc(r.pagamento):'')+'</span>':'<span class="who">'+(off?'Indisponível':'Livre')+'</span>')+
+      (r.limpeza?'<span class="clean">Precisa de limpeza</span>':'')+
       (r.notas?'<span class="note">'+esc(r.notas)+'</span>':'')+'</button>';
   });
   $("grid").innerHTML=html||'<div class="empty">Nenhum quarto encontrado para essa busca.</div>';
-  $("sOc").textContent=oc;$("sLv").textContent=rooms.length-oc-ind;$("sInd").textContent=ind;$("sTot").textContent=brl(tot);
+  $("sOc").textContent=oc;$("sLv").textContent=rooms.length-oc-ind;$("sInd").textContent=ind;$("sLimp").textContent=limp;$("sTot").textContent=brl(tot);
 }
 function numerar(){document.querySelectorAll("#extras .guest").forEach(function(g,i){
   var t="Hóspede "+(i+2);g.setAttribute("aria-label",t);g.querySelector("b").textContent=t;g.querySelector(".top button").setAttribute("aria-label","Remover "+t)})}
@@ -211,7 +235,9 @@ function abrir(n){
   atual=n;confirmando=false;var r=data[n]||{};
   $("pt").textContent="Quarto "+n;
   $("fNome").value=r.nome||"";$("fCpf").value=r.cpf||"";$("fVal").value=r.valor?String(r.valor).replace(".",","):"";
-  $("fFun").value=r.funcionario||"";$("fTel").value=r.tel||"";$("eTel").textContent="";$("fNot").value=r.notas||"";
+  $("fFun").value=r.funcionario||"";$("fTel").value=r.tel||"";$("fPag").value=r.pagamento||"";
+  $("fEnt").value=paraCampo(r.entrada||(ocupado(n)?"":new Date().toISOString()));$("fSai").value=paraCampo(r.saida);
+  $("fFunS").value=r.funcSaida||"";$("fLimp").checked=!!r.limpeza;$("eTel").textContent="";$("fNot").value=r.notas||"";
   $("eCpf").textContent="";$("eGeral").textContent="";$("bLiberar").textContent="Liberar quarto";
   $("bLiberar").style.display=ocupado(n)?"":"none";$("bPdf").style.display=ocupado(n)?"":"none";
   $("extras").innerHTML="";(r.outros||[]).forEach(addPessoa);
@@ -231,22 +257,34 @@ $("bCancelar").addEventListener("click",fechar);
 $("scrim").addEventListener("click",function(e){if(e.target===this)fechar()});
 document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if($("scrimH").classList.contains("open"))fecharHist();else fechar()});
 function gravarIndisponivel(v){
-  data[atual]={nome:"",cpf:"",tel:"",valor:0,funcionario:"",outros:[],notas:$("fNot").value.trim(),entrada:"",indisponivel:v};
+  data[atual]={nome:"",notas:$("fNot").value.trim(),limpeza:$("fLimp").checked,indisponivel:v};
   salvar();render();return true}
-function gravar(){
+function erro(msg,campo){$("eGeral").textContent=msg;$(campo).focus()}
+// Salva a ficha. Com checkout=true (ou quando o nome é apagado de um quarto ocupado),
+// faz o check-out: guarda a estadia no histórico e libera o quarto.
+function gravar(checkout){
   if(indisponivel(atual))return gravarIndisponivel(true);
   var nome=$("fNome").value.trim(),cpf=$("fCpf").value.trim(),tel=$("fTel").value.trim(),fun=$("fFun").value.trim(),notas=$("fNot").value.trim(),val=parseVal($("fVal").value);
+  var pag=$("fPag").value,ent=doCampo($("fEnt").value),sai=doCampo($("fSai").value),funS=$("fFunS").value.trim(),limp=$("fLimp").checked;
   $("eCpf").textContent="";$("eGeral").textContent="";$("eTel").textContent="";
   if(tel&&!/^\d{10,11}$/.test(tel.replace(/\D/g,""))){$("eTel").textContent="Telefone inválido. Use DDD + número.";$("fTel").focus();return}
   if(nome){
     if(!cpfOk(cpf)){$("eCpf").textContent="CPF inválido. Confira os 11 números.";$("fCpf").focus();return}
-    if(!fun){$("eGeral").textContent="Informe o funcionário que fez a ficha.";$("fFun").focus();return}
+    if(!pag)return erro("Escolha a forma de pagamento.","fPag");
+    if(!ent)return erro("Informe a data e a hora do check-in.","fEnt");
+    if(!fun)return erro("Informe o funcionário do check-in.","fFun");
   }
   var outros=lerExtras();if(!outros)return;
-  if(!nome&&outros.length){$("eGeral").textContent="Preencha o nome do hóspede principal.";$("fNome").focus();return}
-  if(!nome&&ocupado(atual)&&!arquivar(atual)){$("eGeral").textContent=ERRO_HIST;return}
-  var antigo=data[atual]||{};
-  data[atual]={nome:nome,cpf:nome?cpf:"",tel:tel,valor:nome?val:0,funcionario:fun,outros:outros,notas:notas,entrada:nome?(antigo.entrada||new Date().toISOString()):""};
+  if(!nome&&outros.length)return erro("Preencha o nome do hóspede principal.","fNome");
+  var estadia=nome?{nome:nome,cpf:cpf,tel:tel,valor:val,pagamento:pag,funcionario:fun,entrada:ent,saida:sai,funcSaida:funS,outros:outros,notas:notas,limpeza:limp}:null;
+  var base=estadia||data[atual]||{};
+  if(sai&&base.entrada&&new Date(sai)<=new Date(base.entrada))return erro("O check-out precisa ser depois do check-in.","fSai");
+  if(checkout||(!nome&&ocupado(atual))){
+    if(!funS)return erro("Informe o funcionário do check-out.","fFunS");
+    var saiu=Object.assign({},base,{saida:sai||new Date().toISOString(),funcSaida:funS});
+    if(!arquivar(atual,saiu)){$("eGeral").textContent=ERRO_HIST;return}
+    data[atual]={nome:"",notas:notas,limpeza:true};
+  }else data[atual]=estadia||{nome:"",notas:notas,limpeza:limp};
   salvar();render();return true}
 $("bSalvar").addEventListener("click",function(){if(gravar())fechar()});
 function maskTel(v){v=v.replace(/\D/g,"").slice(0,11);if(v.length>10)return v.replace(/(\d{2})(\d{5})(\d{0,4})/,"($1) $2-$3");if(v.length>6)return v.replace(/(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3");if(v.length>2)return v.replace(/(\d{2})(\d+)/,"($1) $2");return v}
@@ -254,16 +292,16 @@ $("fTel").addEventListener("input",function(){this.value=maskTel(this.value);$("
 $("bAdd").addEventListener("click",function(){addPessoa({}).querySelector(".xNome").focus()});
 $("bInd").addEventListener("click",function(){
   var off=indisponivel(atual);
-  if(!off&&[].some.call(document.querySelectorAll("#fHosp input"),function(i){return i.value.trim()})){
+  if(!off&&[].some.call(document.querySelectorAll("#fHosp input:not([type=datetime-local])"),function(i){return i.value.trim()})){
     $("eGeral").textContent="Há dados de hóspede preenchidos. Apague-os antes de deixar o quarto indisponível.";return}
   gravarIndisponivel(!off);fechar();
 });
 async function pdf(){
   if(!$("fNome").value.trim()){$("eGeral").textContent="Preencha o nome do hóspede para gerar o PDF.";return}
   if(!gravar())return;
-  await gerarPdf(atual,data[atual],$("eGeral"));
+  await gerarPdf(atual,data[atual],$("eGeral"),false);
 }
-async function gerarPdf(n,r,err){
+async function gerarPdf(n,r,err,encerrado){
   err.textContent="";
   if(!window.jspdf){err.textContent="Não foi possível carregar o gerador de PDF. Confira a internet e recarregue a página.";return}
   try{
@@ -271,12 +309,15 @@ async function gerarPdf(n,r,err){
     d.setFont("helvetica","bold");d.setFontSize(18);d.text("Ficha de hóspede",20,y);
     d.setFontSize(12);d.text("Quarto "+n,190,y,{align:"right"});
     y+=4;d.setDrawColor(31,74,68);d.setLineWidth(.6);d.line(20,y,190,y);y+=12;
-    var campos=[["Nome",r.nome],["CPF",r.cpf],["Telefone",r.tel||"Não informado"]].concat((r.outros||[]).map(function(p,i){return ["Hóspede "+(i+2),p.nome+"\nCPF: "+(p.cpf||"Não informado")+"\nTelefone: "+(p.tel||"Não informado")]}),[["Valor pago",brl(r.valor).replace(/\u00a0/g," ")],["Funcionário",r.funcionario],["Entrada",dataHora(r.entrada)]],r.saida?[["Saída",dataHora(r.saida)]]:[]);
+    var campos=[["Nome",r.nome],["CPF",r.cpf],["Telefone",r.tel||"Não informado"]].concat((r.outros||[]).map(function(p,i){return ["Hóspede "+(i+2),p.nome+"\nCPF: "+(p.cpf||"Não informado")+"\nTelefone: "+(p.tel||"Não informado")]}),[["Valor pago",brl(r.valor).replace(/\u00a0/g," ")],["Pagamento",r.pagamento||"Não informado"],
+      ["Check-in",dataHora(r.entrada)],["Funcionário do check-in",r.funcionario||"Não informado"],
+      [encerrado?"Check-out":"Check-out previsto",r.saida?dataHora(r.saida):"Não informado"],["Funcionário do check-out",r.funcSaida||"Não informado"]]);
     campos.forEach(function(c){
       if(y>265){d.addPage();y=20}
-      d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(93,107,102);d.text(c[0],20,y);
+      d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(93,107,102);
+      var lb=d.splitTextToSize(c[0],42);d.text(lb,20,y);
       d.setFont("helvetica","normal");d.setFontSize(12);d.setTextColor(23,35,31);
-      var ls=d.splitTextToSize(String(c[1]),125);d.text(ls,65,y);y+=ls.length*6+4;
+      var ls=d.splitTextToSize(String(c[1]),125);d.text(ls,65,y);y+=Math.max(0,lb.length-ls.length)*4.5;y+=ls.length*6+4;
     });
     y+=2;d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(93,107,102);d.text("Anotações",20,y);y+=6;
     d.setFont("helvetica","normal");d.setFontSize(12);d.setTextColor(23,35,31);
@@ -295,27 +336,25 @@ async function gerarPdf(n,r,err){
 $("bPdf").addEventListener("click",pdf);
 $("bLiberar").addEventListener("click",function(){
   if(!confirmando){confirmando=true;this.textContent="Confirmar: liberar e guardar no histórico";return}
-  if(!arquivar(atual)){$("eGeral").textContent=ERRO_HIST;return}
-  var notas=(data[atual]||{}).notas||"";
-  data[atual]={nome:"",cpf:"",valor:0,funcionario:"",notas:notas,entrada:""};
-  salvar();fechar();render();
+  if(gravar(true))fechar();
 });
 var itensHist=[],confirmaH=false,voltarFoco=null;
 $("hQuarto").innerHTML='<option value="">Todos os quartos</option>'+rooms.map(function(n){return '<option value="'+n+'">Quarto '+n+'</option>'}).join("");
 function renderHist(){
   var f=Number($("hQuarto").value),desc=function(a,b){return String(b.saida||b.entrada).localeCompare(String(a.saida||a.entrada))};
-  var agora=rooms.filter(ocupado).map(function(n){return Object.assign({},data[n],{quarto:n})}).sort(desc);
+  var agora=rooms.filter(ocupado).map(function(n){return Object.assign({},data[n],{quarto:n,agora:true})}).sort(desc);
   itensHist=agora.concat(lerHist().sort(desc)).filter(function(r){return !f||r.quarto===f});
   $("eHist").textContent="";
   $("hLista").innerHTML=itensHist.map(function(r,i){
-    return '<div class="hist'+(r.saida?"":" now")+'"><p class="who">Quarto '+r.quarto+' · '+esc(r.nome)+'</p>'+
+    return '<div class="hist'+(r.agora?" now":"")+'"><p class="who">Quarto '+r.quarto+' · '+esc(r.nome)+'</p>'+
       (r.outros&&r.outros.length?'<p>Com: '+esc(r.outros.map(function(p){return p.nome}).join(", "))+'</p>':'')+
-      '<p>Entrada: '+dataHora(r.entrada)+'</p><p>'+(r.saida?'Saída: '+dataHora(r.saida):'Hospedado agora')+'</p>'+
+      '<p>Check-in: '+dataHora(r.entrada)+' · '+esc(r.funcionario||"funcionário não informado")+'</p>'+
+      '<p>'+(r.agora?'Hospedado agora'+(r.saida?' · check-out previsto: '+dataHora(r.saida):''):'Check-out: '+dataHora(r.saida)+' · '+esc(r.funcSaida||"funcionário não informado"))+'</p>'+
       '<p>CPF: '+esc(r.cpf||"não informado")+(r.tel?' · Tel.: '+esc(r.tel):'')+'</p>'+
-      '<p>'+brl(r.valor)+' · '+esc(r.funcionario||"sem funcionário")+'</p>'+
+      '<p>'+brl(r.valor)+' · '+esc(r.pagamento||"pagamento não informado")+'</p>'+
       (r.notas?'<p>Anotações: '+esc(r.notas)+'</p>':'')+
-      '<button type="button" data-i="'+i+'">Baixar PDF</button>'+(r.saida?' <button type="button" class="danger" data-del="1" data-i="'+i+'">Apagar</button>':'')+'</div>'}).join("")||'<p class="sub">Nenhuma estadia registrada ainda.</p>';
-  var total=itensHist.filter(function(r){return r.saida}).length;
+      '<button type="button" data-i="'+i+'">Baixar PDF</button>'+(!r.agora?' <button type="button" class="danger" data-del="1" data-i="'+i+'">Apagar</button>':'')+'</div>'}).join("")||'<p class="sub">Nenhuma estadia registrada ainda.</p>';
+  var total=itensHist.filter(function(r){return !r.agora}).length;
   confirmaH=false;$("bApagarH").style.display=total?"":"none";
   $("bApagarH").textContent=f?"Apagar histórico do quarto "+f:"Apagar todo o histórico";
 }
@@ -332,7 +371,7 @@ function fecharHist(){$("scrimH").classList.remove("open");if(voltarFoco)voltarF
 $("bHistGeral").addEventListener("click",function(){abrirHist()});
 $("bHist").addEventListener("click",function(){abrirHist(atual)});
 $("bApagarH").addEventListener("click",function(){
-  var l=itensHist.filter(function(r){return r.saida});
+  var l=itensHist.filter(function(r){return !r.agora});
   if(!confirmaH){confirmaH=true;this.textContent="Confirmar: apagar "+l.length+(l.length===1?" registro":" registros");return}
   apagarHist(l);
 });
@@ -341,7 +380,7 @@ $("bFecharH").addEventListener("click",fecharHist);
 $("scrimH").addEventListener("click",function(e){if(e.target===this)fecharHist()});
 $("hLista").addEventListener("click",function(e){var b=e.target.closest("button");if(b){var r=itensHist[b.dataset.i];
   if(b.dataset.del){if(b.dataset.ok)apagarHist([r]);else{b.dataset.ok="1";b.textContent="Confirmar: apagar registro"}return}
-  gerarPdf(r.quarto,r,$("eHist"))}});
+  gerarPdf(r.quarto,r,$("eHist"),!r.agora)}});
 render();
 </script>
 </body>
