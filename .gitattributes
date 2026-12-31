@@ -1,0 +1,2 @@
+# Gerador de PDF: precisa ficar idêntico ao original, senão a verificação de integridade o bloqueia
+sistema-hotel/jspdf.umd.min.js -text
