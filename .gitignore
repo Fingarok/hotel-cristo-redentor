@@ -1,0 +1,7 @@
+# Dados do sistema local: nunca enviar ao GitHub (contêm CPFs)
+*.db
+*.db.tmp
+*.db-journal
+backups/
+hotel-dados-*.json
+__pycache__/

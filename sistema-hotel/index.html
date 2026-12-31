@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hóspedes do hotel</title>
+<style>
+:root{--bg:#eef1ef;--surface:#fff;--ink:#17231f;--mute:#5d6b66;--line:#d3dbd7;--pine:#1f4a44;--pine-ink:#fff;--brass:#a8741f;--brass-bg:#f6ead2;--free-bg:#e4efe9;--danger:#a3322b;--blue:#2b5ea7;--blue-bg:#e2ebf8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111917;--surface:#1a2522;--ink:#e8efec;--mute:#9aaaa4;--line:#2d3c37;--pine:#7fc4b6;--pine-ink:#0f1c19;--brass:#e0b565;--brass-bg:#3a2f18;--free-bg:#1d2e29;--danger:#ff8f86;--blue:#8db4f0;--blue-bg:#1a2740;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111917;--surface:#1a2522;--ink:#e8efec;--mute:#9aaaa4;--line:#2d3c37;--pine:#7fc4b6;--pine-ink:#0f1c19;--brass:#e0b565;--brass-bg:#3a2f18;--free-bg:#1d2e29;--danger:#ff8f86;--blue:#8db4f0;--blue-bg:#1a2740;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 18px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:130px}
+.stat b{display:block;font-size:1.4rem}
+.stat span{color:var(--mute);font-size:.85rem}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+.tools input{flex:1 1 220px;width:auto}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--brass);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;font-weight:600}
+button.on{background:var(--pine);color:var(--pine-ink);border-color:var(--pine)}
+button.primary{background:var(--pine);color:var(--pine-ink);border-color:var(--pine)}
+button.danger{color:var(--danger);border-color:var(--danger)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.room{text-align:left;background:var(--free-bg);border:1px solid var(--line);border-left:6px solid var(--pine);border-radius:10px;padding:12px 14px;min-height:112px;display:flex;flex-direction:column;gap:2px}
+.room.busy{background:var(--brass-bg);border-left-color:var(--brass)}
+.room.res{background:var(--blue-bg);border-left-color:var(--blue)}
+.room.res .tag{font-size:.8rem;font-weight:700;color:var(--blue)}
+.dias{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:6px}
+.dia{display:flex;align-items:center;gap:8px;margin:0;font-weight:500;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.dia input{width:18px;height:18px;margin:0;accent-color:var(--blue)}
+.dia:has(input:checked){background:var(--blue-bg);border-color:var(--blue)}
+.room.off{background:var(--bg);border-left-color:var(--mute);border-style:dashed;border-left-style:solid}
+.room.off .who{color:var(--mute)}
+.room .n{font-size:1.5rem;font-weight:700;line-height:1.1}
+.room .who{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room .meta{color:var(--mute);font-size:.85rem}
+.room .note{font-size:.8rem;color:var(--mute);margin-top:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{grid-column:1/-1;color:var(--mute);padding:24px 0}
+.scrim{position:fixed;inset:0;background:rgba(10,20,17,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.scrim.open{display:flex}
+.panel{background:var(--surface);width:100%;max-width:520px;max-height:100%;overflow:auto;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+@media(min-width:640px){.scrim{align-items:center}.panel{border-radius:16px}}
+.panel h2{margin:0 0 14px;font-size:1.3rem}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 4px}
+textarea{min-height:90px;resize:vertical}
+.err{color:var(--danger);font-size:.85rem;min-height:1.1em;margin-top:3px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.actions .sp{flex:1}
+.guest{border:1px solid var(--line);border-radius:10px;padding:10px 12px 4px;margin:12px 0 0}
+.guest .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.guest .top button{padding:6px 10px;font-size:.85rem}
+#bAdd{margin-top:12px;width:100%;border-style:dashed}
+.hist{border:1px solid var(--line);border-left:6px solid var(--mute);border-radius:10px;padding:12px 14px;margin-top:10px;overflow-wrap:anywhere}
+.hist.now{border-left-color:var(--brass)}
+.hist p{margin:2px 0;font-size:.9rem;color:var(--mute)}
+.hist p.who{color:var(--ink);font-size:1rem;font-weight:600}
+.hist button{margin-top:8px;padding:6px 10px;font-size:.85rem}
+.check{display:flex;align-items:center;gap:10px;margin:16px 0 0;cursor:pointer}
+.check input{width:22px;height:22px;margin:0;accent-color:var(--pine)}
+.sec{font-weight:700;margin:20px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.dica{color:var(--mute);font-size:.8rem;margin:4px 0 0}
+.room .clean{font-size:.8rem;font-weight:700;color:var(--danger)}
+@media(max-width:420px){.row{grid-template-columns:1fr}}
+button.link{border:0;background:none;padding:0;color:var(--blue);text-decoration:underline;font-size:inherit}
+.hint{color:var(--mute);font-size:.8rem;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Hóspedes do hotel</h1>
+  <p class="sub">22 quartos. Toque em um quarto para registrar ou editar a ficha.</p>
+  <div class="stats">
+    <div class="stat"><b id="sOc">0</b><span>quartos ocupados</span></div>
+    <div class="stat"><b id="sLv">22</b><span>quartos livres</span></div>
+    <div class="stat"><b id="sInd">0</b><span>indisponíveis</span></div>
+    <div class="stat"><b id="sRes">0</b><span>reservados</span></div>
+    <div class="stat"><b id="sLimp">0</b><span>precisam de limpeza</span></div>
+    <div class="stat"><b id="sTot">R$ 0,00</b><span>total recebido</span></div>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar por nome, CPF ou quarto" aria-label="Buscar">
+    <div class="chips" role="group" aria-label="Filtrar quartos">
+      <button class="on" data-f="todos">Todos</button>
+      <button data-f="ocupados">Ocupados</button>
+      <button data-f="livres">Livres</button>
+      <button data-f="indisponiveis">Indisponíveis</button>
+      <button data-f="reservados">Reservados</button>
+      <button data-f="limpeza">Limpeza</button>
+    </div>
+    <button id="bHistGeral">Histórico</button>
+  </div>
+  <div class="grid" id="grid"><div class="empty">Carregando…</div></div>
+  <p class="hint">Os dados ficam salvos no arquivo hotel.db, na pasta do sistema, e uma cópia de segurança é feita todo dia na pasta backups. Mantenha a janela do sistema aberta enquanto usar.</p>
+  <button id="bImportar">Importar dados do sistema antigo</button>
+  <input type="file" id="fArquivo" accept=".json,application/json" hidden>
+  <p class="hint" id="msgImport" role="status"></p>
+</div>
+
+<div class="scrim" id="scrim">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pt">
+    <h2 id="pt"></h2>
+    <p class="sub" id="avisoInd">Este quarto está indisponível e não aceita hóspedes. Use as anotações para registrar o motivo.</p>
+    <div id="fHosp">
+    <label for="fNome">Nome do hóspede principal</label>
+    <input id="fNome" autocomplete="off" list="sugNomes"><datalist id="sugNomes"></datalist>
+    <div class="row">
+      <div><label for="fCpf">CPF</label><input id="fCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"><div class="err" id="eCpf"></div></div>
+      <div><label for="fTel">Telefone</label><input id="fTel" type="tel" inputmode="tel" placeholder="(00) 00000-0000" maxlength="15"><div class="err" id="eTel"></div></div>
+    </div>
+    <p class="dica" id="infoHosp" role="status"></p>
+    <div id="extras"></div>
+    <button type="button" id="bAdd">+ Adicionar outra pessoa</button>
+    <p class="sec">Pagamento</p>
+    <div class="row">
+      <div><label for="fVal">Valor pago (R$)</label><input id="fVal" inputmode="decimal" placeholder="0,00"></div>
+      <div><label for="fPag">Forma de pagamento</label><select id="fPag"><option value="">Selecione</option><option>Pix</option><option>Cartão</option><option>Espécie</option></select></div>
+    </div>
+    <p class="sec">Check-in</p>
+    <div class="row">
+      <div><label for="fEnt">Data e hora</label><input id="fEnt" type="datetime-local" step="60"></div>
+      <div><label for="fFun">Funcionário do check-in</label><input id="fFun" autocomplete="off"></div>
+    </div>
+    <p class="sec">Check-out</p>
+    <div class="row">
+      <div><label for="fSai">Data e hora</label><input id="fSai" type="datetime-local" step="60"></div>
+      <div><label for="fFunS">Funcionário do check-out</label><input id="fFunS" autocomplete="off"></div>
+    </div>
+    <p class="dica">Obrigatório só para liberar o quarto. Sem data, vale a hora em que o quarto for liberado.</p>
+    </div>
+    <div id="fRes">
+    <label for="rNome">Nome de quem reservou</label>
+    <input id="rNome" autocomplete="off">
+    <div class="row">
+      <div><label for="rCpf">CPF (opcional)</label><input id="rCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"></div>
+      <div><label for="rTel">Telefone (opcional)</label><input id="rTel" type="tel" inputmode="tel" placeholder="(00) 00000-0000" maxlength="15"></div>
+    </div>
+    <p class="sec">Período</p>
+    <div class="row">
+      <div><label for="rIni">Chegada</label><input id="rIni" type="date"></div>
+      <div><label for="rFim">Saída</label><input id="rFim" type="date"></div>
+    </div>
+    <p class="sec">Diárias pagas</p>
+    <p class="dica">Marque as diárias que já foram pagas. <button type="button" id="bTodasDias" class="link">Marcar todas</button></p>
+    <div class="dias" id="rDias" role="group" aria-label="Diárias pagas"></div>
+    <p class="dica" id="rResumo" role="status"></p>
+    <div class="row">
+      <div><label for="rVal">Valor pago (R$)</label><input id="rVal" inputmode="decimal" placeholder="0,00"></div>
+      <div><label for="rPag">Forma de pagamento</label><select id="rPag"><option value="">Selecione</option><option>Pix</option><option>Cartão</option><option>Espécie</option></select></div>
+    </div>
+    <label for="rFun">Funcionário que fez a reserva</label>
+    <input id="rFun" autocomplete="off">
+    </div>
+    <label class="check"><input type="checkbox" id="fLimp"> Quarto precisa de limpeza</label>
+    <label for="fNot">Anotações do quarto</label>
+    <textarea id="fNot"></textarea>
+    <div class="err" id="eGeral"></div>
+    <div class="actions">
+      <button class="primary" id="bSalvar">Salvar ficha</button>
+      <button id="bPdf">Baixar PDF</button>
+      <button id="bHist">Histórico</button>
+      <button id="bCancelar">Fechar</button>
+      <span class="sp"></span>
+      <button id="bReservar">Reservar</button>
+      <button id="bCheckin" class="primary">Fazer check-in</button>
+      <button class="danger" id="bCancelarRes">Cancelar reserva</button>
+      <button id="bInd">Deixar indisponível</button>
+      <button class="danger" id="bLiberar">Liberar quarto</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrimH">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="ht">
+    <h2 id="ht">Histórico dos quartos</h2>
+    <label for="hQuarto">Quarto</label>
+    <select id="hQuarto"></select>
+    <div class="err" id="eHist" role="status"></div>
+    <div id="hLista"></div>
+    <div class="actions"><button id="bFecharH">Fechar</button><span class="sp"></span><button class="danger" id="bApagarH"></button></div>
+  </div>
+</div>
+
+<script src="jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA=="></script>
+<script>
+var rooms=[];for(var i=1;i<=22;i++){rooms.push(i)}
+var data={},hist=[],filtro="todos",atual=null,confirmando=false,modo="ficha",confirmaRes=false,trabalhando=false;
+// Toda leitura e gravação passa pelo servidor local (servidor.py), que guarda tudo no SQLite.
+async function api(metodo,url,corpo){
+  var op={method:metodo,headers:{"X-Hotel":"1"}};
+  if(corpo!==undefined){op.headers["Content-Type"]="application/json";op.body=JSON.stringify(corpo)}
+  var r=await fetch(url,op),j=await r.json().catch(function(){return{}});
+  if(!r.ok)throw new Error(j.erro||"Erro "+r.status);
+  return j;
+}
+async function carregar(){var e=await api("GET","/api/estado");data=e.quartos;hist=e.historico}
+function lerHist(){return hist.slice()}
+var ERRO_SALVAR="Não foi possível salvar. Confira se a janela do sistema do hotel está aberta e tente de novo.";
+// Evita que dois cliques seguidos gravem a mesma coisa duas vezes.
+async function acao(f){if(trabalhando)return;trabalhando=true;try{return await f()}finally{trabalhando=false}}
+function $(id){return document.getElementById(id)}
+function dataHora(s){return s?new Date(s).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"não informado"}
+// Conversão entre o campo datetime-local (hora local) e a data guardada (ISO).
+function paraCampo(iso){if(!iso)return"";var d=new Date(iso);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function doCampo(v){return v?new Date(v).toISOString():""}
+function brl(n){return (Number(n)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function maskCpf(v){v=v.replace(/\D/g,"").slice(0,11);return v.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2")}
+function cpfOk(c){c=c.replace(/\D/g,"");if(c.length!==11||/^(\d)\1+$/.test(c))return false;
+for(var t=9;t<11;t++){var s=0;for(var i=0;i<t;i++)s+=c[i]*(t+1-i);var d=(s*10)%11%10;if(d!=c[t])return false}return true}
+function parseVal(s){s=String(s).trim();if(!s)return 0;s=s.replace(/[^\d,.-]/g,"");if(s.indexOf(",")>-1)s=s.replace(/\./g,"").replace(",",".");var n=parseFloat(s);return isNaN(n)?0:n}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ocupado(n){return !!(data[n]&&data[n].nome)}
+function indisponivel(n){return !!(data[n]&&data[n].indisponivel)&&!ocupado(n)}
+function reservado(n){return !!(data[n]&&data[n].reserva)&&!ocupado(n)}
+function pessoas(r){return r&&r.nome?[{nome:r.nome,cpf:r.cpf,tel:r.tel}].concat(r.outros||[]):[]}
+
+function render(){
+  var q=$("q").value.trim().toLowerCase(),qd=q.replace(/\D/g,""),html="",oc=0,ind=0,res=0,limp=0,lv=0,tot=0,shown=0;
+  rooms.forEach(function(n){
+    var r=data[n]||{},busy=ocupado(n),off=indisponivel(n),rs=reservado(n),ps=rs?[r.reserva]:pessoas(r);
+    if(busy){oc++;tot+=Number(r.valor)||0}if(off)ind++;if(rs){res++;tot+=Number(r.reserva.valor)||0}if(r.limpeza)limp++;
+    // Livre = pronto para receber hóspede: sem hóspede, sem reserva, disponível e limpo.
+    var livre=!busy&&!off&&!rs&&!r.limpeza;if(livre)lv++;
+    if(filtro==="ocupados"&&!busy)return;if(filtro==="livres"&&!livre)return;if(filtro==="indisponiveis"&&!off)return;if(filtro==="limpeza"&&!r.limpeza)return;if(filtro==="reservados"&&!rs)return;
+    if(q){var hay=[n].concat(ps.map(function(p){return p.nome+" "+(p.cpf||"")+" "+(p.tel||"")})).join(" ").toLowerCase();
+      if(hay.indexOf(q)<0&&!(qd&&ps.some(function(p){return (p.cpf||"").replace(/\D/g,"").indexOf(qd)>-1||(p.tel||"").replace(/\D/g,"").indexOf(qd)>-1})))return}
+    shown++;
+    html+='<button class="room'+(busy?" busy":off?" off":rs?" res":"")+'" data-n="'+n+'"><span class="n">'+n+'</span>'+
+      (busy?'<span class="who">'+esc(r.nome)+'</span>'+(ps.length>1?'<span class="meta">+ '+(ps.length-1)+(ps.length>2?' acompanhantes':' acompanhante')+'</span>':'')+'<span class="meta">'+brl(r.valor)+(r.pagamento?' · '+esc(r.pagamento):'')+'</span>':rs?'<span class="tag">Reservado</span><span class="who">'+esc(r.reserva.nome)+'</span><span class="meta">'+dataCurta(r.reserva.inicio)+' a '+dataCurta(r.reserva.fim)+'</span><span class="meta">'+textoPagos(r.reserva)+'</span>'
+      :'<span class="who">'+(off?'Indisponível':livre?'Livre':'Aguardando limpeza')+'</span>')+
+      (r.limpeza?'<span class="clean">Precisa de limpeza</span>':'')+
+      (r.notas?'<span class="note">'+esc(r.notas)+'</span>':'')+'</button>';
+  });
+  $("grid").innerHTML=html||'<div class="empty">Nenhum quarto encontrado para essa busca.</div>';
+  $("sOc").textContent=oc;$("sLv").textContent=lv;$("sInd").textContent=ind;$("sRes").textContent=res;$("sLimp").textContent=limp;$("sTot").textContent=brl(tot);
+}
+function numerar(){document.querySelectorAll("#extras .guest").forEach(function(g,i){
+  var t="Hóspede "+(i+2);g.setAttribute("aria-label",t);g.querySelector("b").textContent=t;g.querySelector(".top button").setAttribute("aria-label","Remover "+t)})}
+function addPessoa(p){
+  var g=document.createElement("div");g.className="guest";g.setAttribute("role","group");
+  g.innerHTML='<div class="top"><b></b><button type="button">Remover</button></div>'+
+    '<label>Nome<input class="xNome" autocomplete="off"></label>'+
+    '<div class="row"><label>CPF (opcional)<input class="xCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"></label>'+
+    '<label>Telefone (opcional)<input class="xTel" type="tel" inputmode="tel" placeholder="(00) 00000-0000" maxlength="15"></label></div><div class="err"></div>';
+  var c=g.querySelector(".xCpf"),t=g.querySelector(".xTel"),err=g.querySelector(".err");
+  g.querySelector(".xNome").value=p.nome||"";c.value=p.cpf||"";t.value=p.tel||"";
+  c.addEventListener("input",function(){c.value=maskCpf(c.value)});
+  t.addEventListener("input",function(){t.value=maskTel(t.value)});
+  g.addEventListener("input",function(){err.textContent=""});
+  g.querySelector(".top button").addEventListener("click",function(){g.remove();numerar();$("bAdd").focus()});
+  $("extras").appendChild(g);numerar();return g;
+}
+// Lê os acompanhantes do formulário; devolve null se algum tiver erro. Blocos em branco são ignorados.
+function lerExtras(){
+  var out=[],gs=document.querySelectorAll("#extras .guest");
+  for(var i=0;i<gs.length;i++){
+    var g=gs[i],nm=g.querySelector(".xNome"),c=g.querySelector(".xCpf"),t=g.querySelector(".xTel");
+    var p={nome:nm.value.trim(),cpf:c.value.trim(),tel:t.value.trim()},msg="",alvo;
+    if(!p.nome&&!p.cpf&&!p.tel)continue;
+    if(!p.nome){msg="Informe o nome desta pessoa.";alvo=nm}
+    else if(p.cpf&&!cpfOk(p.cpf)){msg="CPF inválido. Confira os 11 números.";alvo=c}
+    else if(p.tel&&!/^\d{10,11}$/.test(p.tel.replace(/\D/g,""))){msg="Telefone inválido. Use DDD + número.";alvo=t}
+    if(msg){g.querySelector(".err").textContent=msg;alvo.focus();return null}
+    out.push(p);
+  }
+  return out;
+}
+function abrir(n){
+  atual=n;confirmando=false;var r=data[n]||{};
+  $("pt").textContent="Quarto "+n;
+  $("fNome").value=r.nome||"";$("fCpf").value=r.cpf||"";$("fVal").value=r.valor?String(r.valor).replace(".",","):"";
+  $("fFun").value=r.funcionario||"";$("fTel").value=r.tel||"";$("fPag").value=r.pagamento||"";
+  $("fEnt").value=paraCampo(r.entrada||(ocupado(n)?"":new Date().toISOString()));$("fSai").value=paraCampo(r.saida);
+  $("fFunS").value=r.funcSaida||"";$("fLimp").checked=!!r.limpeza;$("eTel").textContent="";$("fNot").value=r.notas||"";
+  $("eCpf").textContent="";$("eGeral").textContent="";$("infoHosp").textContent="";$("bLiberar").textContent="Liberar quarto";
+  $("bLiberar").style.display=ocupado(n)?"":"none";$("bPdf").style.display=ocupado(n)?"":"none";
+  $("extras").innerHTML="";(r.outros||[]).forEach(addPessoa);
+  var off=indisponivel(n);$("bInd").textContent=off?"Deixar disponível":"Deixar indisponível";
+  modo=reservado(n)?"reserva":"ficha";preencherReserva(r.reserva||{});mostrarModo();
+  $("scrim").classList.add("open");$(off?"fNot":modo==="reserva"?"rNome":"fNome").focus();
+}
+// Mostra os campos e botões certos para o estado do quarto (ficha, reserva ou indisponível).
+function mostrarModo(){
+  var n=atual,off=indisponivel(n),occ=ocupado(n),res=reservado(n),emRes=modo==="reserva";
+  $("fHosp").style.display=off||emRes?"none":"";$("fRes").style.display=emRes?"":"none";
+  $("avisoInd").style.display=off?"":"none";
+  $("bInd").style.display=occ||res||emRes?"none":"";
+  $("bReservar").style.display=occ||off||res||emRes?"none":"";
+  $("bCheckin").style.display=$("bCancelarRes").style.display=emRes&&res?"":"none";
+  $("bLiberar").style.display=$("bPdf").style.display=occ?"":"none";
+  $("bSalvar").textContent=off?"Salvar anotações":emRes?"Salvar reserva":res?"Salvar check-in":"Salvar ficha";
+}
+// ---- Reservas ----
+function hojeISO(){return paraCampo(new Date().toISOString()).slice(0,10)}
+function somaDia(d,k){var x=new Date(d+"T12:00:00");x.setDate(x.getDate()+k);return paraCampo(x.toISOString()).slice(0,10)}
+var MAX_DIARIAS=90;
+function noites(ini,fim){var r=[];if(!ini||!fim||fim<=ini)return r;for(var d=ini;d<fim&&r.length<=MAX_DIARIAS;d=somaDia(d,1))r.push(d);return r}
+function dataCurta(d){return d?new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):""}
+function diaCurto(d){var x=new Date(d+"T12:00:00");return x.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" ("+x.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","")+")"}
+function textoPagos(rv){var t=noites(rv.inicio,rv.fim).length,p=(rv.pagos||[]).length;return p+" de "+t+(t===1?" diária paga":" diárias pagas")}
+function diasMarcados(){return [].map.call(document.querySelectorAll("#rDias input:checked"),function(i){return i.value})}
+// Diárias marcadas como pagas, guardadas mesmo se a data mudar e o dia sair da lista por um momento.
+var lembrados=[];
+function lembrar(){document.querySelectorAll("#rDias input").forEach(function(c){var i=lembrados.indexOf(c.value);if(c.checked&&i<0)lembrados.push(c.value);if(!c.checked&&i>-1)lembrados.splice(i,1)})}
+function renderDias(){
+  var ns=noites($("rIni").value,$("rFim").value),marcados=lembrados;
+  $("rDias").innerHTML=ns.map(function(d){return '<label class="dia"><input type="checkbox" value="'+d+'"'+(marcados.indexOf(d)>-1?" checked":"")+'> '+diaCurto(d)+'</label>'}).join("");
+  $("bTodasDias").style.display=ns.length?"":"none";resumoDias();
+}
+function resumoDias(){
+  var t=document.querySelectorAll("#rDias input").length,p=diasMarcados().length;
+  $("rResumo").textContent=t?p+" de "+t+(t===1?" diária paga.":" diárias pagas."):"Escolha a chegada e a saída para listar as diárias.";
+  $("bTodasDias").textContent=t&&p===t?"Desmarcar todas":"Marcar todas";
+}
+function preencherReserva(rv){
+  $("rNome").value=rv.nome||"";$("rCpf").value=rv.cpf||"";$("rTel").value=rv.tel||"";
+  $("rIni").value=rv.inicio||hojeISO();$("rFim").value=rv.fim||somaDia($("rIni").value,1);
+  $("rVal").value=rv.valor?String(rv.valor).replace(".",","):"";$("rPag").value=rv.pagamento||"";$("rFun").value=rv.funcionario||"";
+  lembrados=(rv.pagos||[]).slice();renderDias();confirmaRes=false;$("bCancelarRes").textContent="Cancelar reserva";
+}
+async function gravarReserva(){
+  var n=atual,nome=$("rNome").value.trim(),cpf=$("rCpf").value.trim(),tel=$("rTel").value.trim(),ini=$("rIni").value,fim=$("rFim").value;
+  var val=parseVal($("rVal").value),pag=$("rPag").value,fun=$("rFun").value.trim(),pagos=diasMarcados();
+  $("eGeral").textContent="";
+  if(!nome)return erro("Informe o nome de quem reservou.","rNome");
+  if(cpf&&!cpfOk(cpf))return erro("CPF inválido. Confira os 11 números.","rCpf");
+  if(tel&&!/^\d{10,11}$/.test(tel.replace(/\D/g,"")))return erro("Telefone inválido. Use DDD + número.","rTel");
+  if(!ini)return erro("Informe a data de chegada.","rIni");
+  if(!fim||fim<=ini)return erro("A saída precisa ser depois da chegada.","rFim");
+  if(noites(ini,fim).length>MAX_DIARIAS)return erro("A reserva pode ter no máximo "+MAX_DIARIAS+" diárias.","rFim");
+  if((pagos.length||val)&&!pag)return erro("Escolha a forma de pagamento.","rPag");
+  if(!fun)return erro("Informe o funcionário que fez a reserva.","rFun");
+  var antiga=(data[n]||{}).reserva||{};
+  return salvarQuarto(n,{nome:"",notas:$("fNot").value.trim(),limpeza:$("fLimp").checked,
+    reserva:{nome:nome,cpf:cpf,tel:tel,inicio:ini,fim:fim,pagos:pagos,valor:val,pagamento:pag,funcionario:fun,criada:antiga.criada||new Date().toISOString()}});
+}
+$("rIni").addEventListener("change",function(){if(this.value&&(!$("rFim").value||$("rFim").value<=this.value))$("rFim").value=somaDia(this.value,1);renderDias()});
+$("rFim").addEventListener("change",renderDias);
+$("rDias").addEventListener("change",function(){lembrar();resumoDias()});
+$("bTodasDias").addEventListener("click",function(){
+  var cs=document.querySelectorAll("#rDias input"),todas=diasMarcados().length===cs.length;
+  cs.forEach(function(c){c.checked=!todas});lembrar();resumoDias();
+});
+$("rCpf").addEventListener("input",function(){this.value=maskCpf(this.value);
+  procurarCpf(this,function(h){preencher($("rNome"),h.nome);preencher($("rTel"),h.tel)})});
+$("rTel").addEventListener("input",function(){this.value=maskTel(this.value)});
+$("bReservar").addEventListener("click",function(){
+  if([].some.call(document.querySelectorAll("#fHosp input:not([type=datetime-local])"),function(i){return i.value.trim()})){
+    $("eGeral").textContent="Há dados de hóspede preenchidos. Apague-os antes de fazer uma reserva.";return}
+  $("eGeral").textContent="";modo="reserva";preencherReserva({});mostrarModo();$("rNome").focus();
+});
+// Check-in a partir da reserva: leva os dados para a ficha; a reserva só some quando a ficha for salva.
+$("bCheckin").addEventListener("click",function(){
+  var rv=data[atual].reserva;modo="ficha";$("eGeral").textContent="";
+  $("fNome").value=rv.nome;$("fCpf").value=rv.cpf||"";$("fTel").value=rv.tel||"";
+  $("fVal").value=rv.valor?String(rv.valor).replace(".",","):"";$("fPag").value=rv.pagamento||"";
+  $("fEnt").value=paraCampo(new Date().toISOString());$("fSai").value=rv.fim+"T12:00";
+  var linha="Reserva: "+textoPagos(rv)+" ("+dataCurta(rv.inicio)+" a "+dataCurta(rv.fim)+").";
+  if($("fNot").value.indexOf(linha)<0)$("fNot").value=($("fNot").value?$("fNot").value+"\n":"")+linha;
+  mostrarModo();$("fNome").focus();
+});
+$("bCancelarRes").addEventListener("click",function(){
+  if(!confirmaRes){confirmaRes=true;this.textContent="Confirmar: cancelar reserva";return}
+  acao(async function(){if(await salvarQuarto(atual,{nome:"",notas:$("fNot").value.trim(),limpeza:$("fLimp").checked}))fechar()});
+});
+function fechar(){$("scrim").classList.remove("open");atual=null}
+$("grid").addEventListener("click",function(e){var b=e.target.closest(".room");if(b)abrir(Number(b.dataset.n))});
+$("q").addEventListener("input",render);
+document.querySelectorAll(".chips button").forEach(function(b){b.addEventListener("click",function(){
+  filtro=b.dataset.f;document.querySelectorAll(".chips button").forEach(function(x){x.classList.toggle("on",x===b)});render()})});
+$("fCpf").addEventListener("input",function(){this.value=maskCpf(this.value);$("eCpf").textContent=""});
+$("bCancelar").addEventListener("click",fechar);
+$("scrim").addEventListener("click",function(e){if(e.target===this)fechar()});
+document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if($("scrimH").classList.contains("open"))fecharHist();else fechar()});
+async function salvarQuarto(n,ficha){
+  try{await api("PUT","/api/quartos/"+n,ficha)}catch(e){$("eGeral").textContent=ERRO_SALVAR;return false}
+  data[n]=ficha;render();return true}
+function gravarIndisponivel(v){return salvarQuarto(atual,{nome:"",notas:$("fNot").value.trim(),limpeza:$("fLimp").checked,indisponivel:v})}
+function erro(msg,campo){$("eGeral").textContent=msg;$(campo).focus()}
+// Salva a ficha. Com checkout=true (ou quando o nome é apagado de um quarto ocupado),
+// faz o check-out: guarda a estadia no histórico e libera o quarto.
+async function gravar(checkout){
+  var n=atual;
+  if(indisponivel(n))return gravarIndisponivel(true);
+  var nome=$("fNome").value.trim(),cpf=$("fCpf").value.trim(),tel=$("fTel").value.trim(),fun=$("fFun").value.trim(),notas=$("fNot").value.trim(),val=parseVal($("fVal").value);
+  var pag=$("fPag").value,ent=doCampo($("fEnt").value),sai=doCampo($("fSai").value),funS=$("fFunS").value.trim(),limp=$("fLimp").checked;
+  $("eCpf").textContent="";$("eGeral").textContent="";$("eTel").textContent="";
+  if(tel&&!/^\d{10,11}$/.test(tel.replace(/\D/g,""))){$("eTel").textContent="Telefone inválido. Use DDD + número.";$("fTel").focus();return}
+  if(nome){
+    if(!cpfOk(cpf)){$("eCpf").textContent="CPF inválido. Confira os 11 números.";$("fCpf").focus();return}
+    if(!pag)return erro("Escolha a forma de pagamento.","fPag");
+    if(!ent)return erro("Informe a data e a hora do check-in.","fEnt");
+    if(!fun)return erro("Informe o funcionário do check-in.","fFun");
+  }
+  if(reservado(n)&&!nome)return erro("Preencha o nome do hóspede para fazer o check-in.","fNome");
+  var outros=lerExtras();if(!outros)return;
+  if(!nome&&outros.length)return erro("Preencha o nome do hóspede principal.","fNome");
+  var estadia=nome?{nome:nome,cpf:cpf,tel:tel,valor:val,pagamento:pag,funcionario:fun,entrada:ent,saida:sai,funcSaida:funS,outros:outros,notas:notas,limpeza:limp}:null;
+  var base=estadia||data[n]||{};
+  if(sai&&base.entrada&&new Date(sai)<=new Date(base.entrada))return erro("O check-out precisa ser depois do check-in.","fSai");
+  if(checkout||(!nome&&ocupado(n))){
+    if(!funS)return erro("Informe o funcionário do check-out.","fFunS");
+    var saiu=Object.assign({},base,{saida:sai||new Date().toISOString(),funcSaida:funS}),livre={nome:"",notas:notas,limpeza:true};
+    try{var res=await api("POST","/api/checkout/"+n,{estadia:saiu,quarto:livre})}catch(e){$("eGeral").textContent=ERRO_SALVAR;return}
+    hist.push(Object.assign({},saiu,{id:res.id,quarto:n}));data[n]=livre;render();return true;
+  }
+  return salvarQuarto(n,estadia||{nome:"",notas:notas,limpeza:limp});
+}
+$("bSalvar").addEventListener("click",function(){acao(async function(){if(await (modo==="reserva"?gravarReserva():gravar()))fechar()})});
+function maskTel(v){v=v.replace(/\D/g,"").slice(0,11);if(v.length>10)return v.replace(/(\d{2})(\d{5})(\d{0,4})/,"($1) $2-$3");if(v.length>6)return v.replace(/(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3");if(v.length>2)return v.replace(/(\d{2})(\d+)/,"($1) $2");return v}
+$("fTel").addEventListener("input",function(){this.value=maskTel(this.value);$("eTel").textContent=""});
+$("bAdd").addEventListener("click",function(){addPessoa({}).querySelector(".xNome").focus()});
+$("bInd").addEventListener("click",function(){
+  var off=indisponivel(atual);
+  if(!off&&[].some.call(document.querySelectorAll("#fHosp input:not([type=datetime-local])"),function(i){return i.value.trim()})){
+    $("eGeral").textContent="Há dados de hóspede preenchidos. Apague-os antes de deixar o quarto indisponível.";return}
+  acao(async function(){if(await gravarIndisponivel(!off))fechar()});
+});
+async function pdf(){
+  if(!$("fNome").value.trim()){$("eGeral").textContent="Preencha o nome do hóspede para gerar o PDF.";return}
+  var n=atual;if(!(await gravar()))return;
+  await gerarPdf(n,data[n],$("eGeral"),false);
+}
+async function gerarPdf(n,r,err,encerrado){
+  err.textContent="";
+  if(!window.jspdf){err.textContent="Não foi possível carregar o gerador de PDF. Recarregue a página.";return}
+  try{
+    var d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),y=24;
+    d.setFont("helvetica","bold");d.setFontSize(18);d.text("Ficha de hóspede",20,y);
+    d.setFontSize(12);d.text("Quarto "+n,190,y,{align:"right"});
+    y+=4;d.setDrawColor(31,74,68);d.setLineWidth(.6);d.line(20,y,190,y);y+=12;
+    var campos=[["Nome",r.nome],["CPF",r.cpf],["Telefone",r.tel||"Não informado"]].concat((r.outros||[]).map(function(p,i){return ["Hóspede "+(i+2),p.nome+"\nCPF: "+(p.cpf||"Não informado")+"\nTelefone: "+(p.tel||"Não informado")]}),[["Valor pago",brl(r.valor).replace(/\u00a0/g," ")],["Pagamento",r.pagamento||"Não informado"],
+      ["Check-in",dataHora(r.entrada)],["Funcionário do check-in",r.funcionario||"Não informado"],
+      [encerrado?"Check-out":"Check-out previsto",r.saida?dataHora(r.saida):"Não informado"],["Funcionário do check-out",r.funcSaida||"Não informado"]]);
+    campos.forEach(function(c){
+      if(y>265){d.addPage();y=20}
+      d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(93,107,102);
+      var lb=d.splitTextToSize(c[0],42);d.text(lb,20,y);
+      d.setFont("helvetica","normal");d.setFontSize(12);d.setTextColor(23,35,31);
+      var ls=d.splitTextToSize(String(c[1]),125);d.text(ls,65,y);y+=Math.max(0,lb.length-ls.length)*4.5;y+=ls.length*6+4;
+    });
+    y+=2;d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(93,107,102);d.text("Anotações",20,y);y+=6;
+    d.setFont("helvetica","normal");d.setFontSize(12);d.setTextColor(23,35,31);
+    var nl=d.splitTextToSize(r.notas||"Sem anotações.",170);
+    nl.forEach(function(l){if(y>280){d.addPage();y=20}d.text(l,20,y);y+=6});
+    var slug=r.nome.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase();
+    var arquivo="ficha-quarto-"+n+"-"+slug+".pdf";
+    // Dentro do Claude o download passa pelo recurso próprio; em qualquer outro lugar, pelo navegador.
+    var dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
+    if(dl)await dl.save({filename:arquivo,data:d.output("arraybuffer")});else d.save(arquivo);
+  }catch(e){
+    if(e&&e.code==="declined")return;
+    err.textContent="Não foi possível gerar o PDF. Tente de novo.";
+  }
+}
+$("bPdf").addEventListener("click",function(){acao(pdf)});
+$("bLiberar").addEventListener("click",function(){
+  if(!confirmando){confirmando=true;this.textContent="Confirmar: liberar e guardar no histórico";return}
+  acao(async function(){if(await gravar(true))fechar()});
+});
+var itensHist=[],confirmaH=false,voltarFoco=null;
+$("hQuarto").innerHTML='<option value="">Todos os quartos</option>'+rooms.map(function(n){return '<option value="'+n+'">Quarto '+n+'</option>'}).join("");
+function renderHist(){
+  var f=Number($("hQuarto").value),desc=function(a,b){return String(b.saida||b.entrada).localeCompare(String(a.saida||a.entrada))};
+  var agora=rooms.filter(ocupado).map(function(n){return Object.assign({},data[n],{quarto:n,agora:true})}).sort(desc);
+  itensHist=agora.concat(lerHist().sort(desc)).filter(function(r){return !f||r.quarto===f});
+  $("eHist").textContent="";
+  $("hLista").innerHTML=itensHist.map(function(r,i){
+    return '<div class="hist'+(r.agora?" now":"")+'"><p class="who">Quarto '+r.quarto+' · '+esc(r.nome)+'</p>'+
+      (r.outros&&r.outros.length?'<p>Com: '+esc(r.outros.map(function(p){return p.nome}).join(", "))+'</p>':'')+
+      '<p>Check-in: '+dataHora(r.entrada)+' · '+esc(r.funcionario||"funcionário não informado")+'</p>'+
+      '<p>'+(r.agora?'Hospedado agora'+(r.saida?' · check-out previsto: '+dataHora(r.saida):''):'Check-out: '+dataHora(r.saida)+' · '+esc(r.funcSaida||"funcionário não informado"))+'</p>'+
+      '<p>CPF: '+esc(r.cpf||"não informado")+(r.tel?' · Tel.: '+esc(r.tel):'')+'</p>'+
+      '<p>'+brl(r.valor)+' · '+esc(r.pagamento||"pagamento não informado")+'</p>'+
+      (r.notas?'<p>Anotações: '+esc(r.notas)+'</p>':'')+
+      '<button type="button" data-i="'+i+'">Baixar PDF</button>'+(!r.agora?' <button type="button" class="danger" data-del="1" data-i="'+i+'">Apagar</button>':'')+'</div>'}).join("")||'<p class="sub">Nenhuma estadia registrada ainda.</p>';
+  var total=itensHist.filter(function(r){return !r.agora}).length;
+  confirmaH=false;$("bApagarH").style.display=total?"":"none";
+  $("bApagarH").textContent=f?"Apagar histórico do quarto "+f:"Apagar todo o histórico";
+}
+// Remove do histórico só as estadias recebidas; hóspedes atuais nunca são afetados.
+async function apagarHist(lista){
+  var ids=lista.map(function(r){return r.id});
+  try{await api("DELETE","/api/historico",{ids:ids})}catch(e){$("eHist").textContent="Não foi possível apagar. Tente de novo.";return}
+  hist=hist.filter(function(r){return ids.indexOf(r.id)<0});
+  renderHist();$("hQuarto").focus();
+  $("eHist").textContent=lista.length===1?"1 registro apagado.":lista.length+" registros apagados.";
+}
+function abrirHist(n){voltarFoco=document.activeElement;$("hQuarto").value=n||"";renderHist();$("scrimH").classList.add("open");$("hQuarto").focus()}
+function fecharHist(){$("scrimH").classList.remove("open");if(voltarFoco)voltarFoco.focus()}
+$("bHistGeral").addEventListener("click",function(){abrirHist()});
+$("bHist").addEventListener("click",function(){abrirHist(atual)});
+$("bApagarH").addEventListener("click",function(){
+  var l=itensHist.filter(function(r){return !r.agora});
+  if(!confirmaH){confirmaH=true;this.textContent="Confirmar: apagar "+l.length+(l.length===1?" registro":" registros");return}
+  apagarHist(l);
+});
+$("hQuarto").addEventListener("change",renderHist);
+$("bFecharH").addEventListener("click",fecharHist);
+$("scrimH").addEventListener("click",function(e){if(e.target===this)fecharHist()});
+$("hLista").addEventListener("click",function(e){var b=e.target.closest("button");if(b){var r=itensHist[b.dataset.i];
+  if(b.dataset.del){if(b.dataset.ok)apagarHist([r]);else{b.dataset.ok="1";b.textContent="Confirmar: apagar registro"}return}
+  gerarPdf(r.quarto,r,$("eHist"),!r.agora)}});
+// ---- Cadastro de hóspedes: preenche os dados de quem já se hospedou ----
+function resumoHospede(h){
+  var t="Hóspede cadastrado: "+h.nome+".";
+  if(h.visitas)t+=" Já se hospedou "+(h.visitas===1?"1 vez":h.visitas+" vezes")+(h.ultima?", a última no quarto "+h.ultima.quarto+" (saída em "+dataHora(h.ultima.saida)+")":"")+".";
+  if(h.agora&&h.agora!==atual)t+=" Atenção: está hospedado agora no quarto "+h.agora+".";
+  return t;
+}
+// Procura o CPF no cadastro; ignora respostas antigas se a pessoa continuou digitando.
+async function procurarCpf(campo,aoAchar){
+  var token=campo.dataset.busca=String(Number(campo.dataset.busca||0)+1);
+  if(!cpfOk(campo.value))return;
+  try{var h=await api("GET","/api/hospedes?cpf="+campo.value.replace(/\D/g,""))}catch(e){return}
+  if(campo.dataset.busca===token&&h&&h.nome)aoAchar(h);
+}
+function preencher(campo,valor){if(!campo.value.trim()&&valor){campo.value=valor}}
+function aplicarHospede(h){preencher($("fNome"),h.nome);preencher($("fTel"),h.tel);$("infoHosp").textContent=resumoHospede(h)}
+$("fCpf").addEventListener("input",function(){$("infoHosp").textContent="";procurarCpf(this,aplicarHospede)});
+$("extras").addEventListener("input",function(e){
+  if(!e.target.classList.contains("xCpf"))return;var g=e.target.closest(".guest");
+  procurarCpf(e.target,function(h){preencher(g.querySelector(".xNome"),h.nome);preencher(g.querySelector(".xTel"),h.tel)});
+});
+var sugestoes=[],esperaNome=null;
+$("fNome").addEventListener("input",function(){
+  var v=this.value.trim();
+  // Nome escolhido da lista: completa CPF e telefone se estiverem vazios.
+  var iguais=sugestoes.filter(function(h){return h.nome===v&&h.cpf});
+  if(iguais.length===1&&!$("fCpf").value.trim()){$("fCpf").value=iguais[0].cpf;preencher($("fTel"),iguais[0].tel);procurarCpf($("fCpf"),aplicarHospede);return}
+  clearTimeout(esperaNome);
+  esperaNome=setTimeout(async function(){
+    if(v.length<2){$("sugNomes").innerHTML="";return}
+    try{sugestoes=await api("GET","/api/hospedes?q="+encodeURIComponent(v))}catch(e){return}
+    $("sugNomes").innerHTML=sugestoes.map(function(h){return '<option value="'+esc(h.nome)+'">'+esc(h.cpf?"CPF "+h.cpf:"sem CPF")+'</option>'}).join("");
+  },250);
+});
+// ---- Importação do arquivo exportado pelo sistema antigo (link do GitHub) ----
+$("bImportar").addEventListener("click",function(){$("fArquivo").click()});
+$("fArquivo").addEventListener("change",async function(){
+  var f=this.files[0],msg=$("msgImport");this.value="";if(!f)return;
+  var pacote;try{pacote=JSON.parse(await f.text())}catch(e){msg.textContent="Esse arquivo não é uma exportação do sistema do hotel.";return}
+  msg.textContent="Importando…";
+  try{var t=await api("POST","/api/importar",pacote);await carregar();render()}catch(e){msg.textContent="Não foi possível importar: "+e.message;return}
+  msg.textContent="Importado: "+t.quartos+(t.quartos===1?" quarto":" quartos")+" e "+t.historico+(t.historico===1?" registro":" registros")+" de histórico."+
+    (t.ignorados?" "+t.ignorados+" já existiam aqui e foram mantidos como estavam.":"")+" Agora você pode apagar o arquivo importado.";
+});
+// Recarrega ao voltar para a aba, caso o sistema tenha sido usado em outra aba.
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&!atual)carregar().then(render).catch(function(){})});
+carregar().then(render).catch(function(){
+  $("grid").innerHTML='<div class="empty">Não foi possível conectar ao sistema. Abra o atalho do sistema do hotel (iniciar.bat) e recarregue esta página.</div>'});
+</script>render();
+</script>
+</body>
+</html>

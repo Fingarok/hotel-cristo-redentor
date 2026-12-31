@@ -1,0 +1,71 @@
+SISTEMA DO HOTEL - COMO INSTALAR E USAR
+=======================================
+
+O sistema roda só neste computador. Os dados ficam no arquivo hotel.db,
+dentro desta pasta, e não vão para a internet.
+
+
+1. INSTALAR O PYTHON (só uma vez)
+   - Acesse python.org/downloads e baixe a versão mais recente para Windows.
+   - Na primeira tela do instalador, marque "Add python.exe to PATH".
+   - Clique em "Install Now" e espere terminar.
+
+2. COLOCAR A PASTA NO COMPUTADOR
+   - Copie esta pasta inteira (sistema-hotel) para C:\Hotel
+     (ou outro lugar fora do OneDrive, Google Drive ou Dropbox).
+   - Não deixe a pasta dentro de pastas sincronizadas com a nuvem: elas
+     podem estragar o banco de dados e mandariam os CPFs para a internet.
+
+3. ABRIR O SISTEMA
+   - Dê dois cliques em iniciar.bat. Uma janela preta abre e o sistema
+     aparece no navegador, no endereço http://localhost:8000
+   - NÃO FECHE A JANELA PRETA enquanto estiver usando o sistema.
+     Pode minimizá-la.
+   - Atalho na área de trabalho: clique com o botão direito em iniciar.bat >
+     Mostrar mais opções > Enviar para > Área de trabalho (criar atalho).
+   - Para abrir sozinho ao ligar o computador: aperte Windows + R, digite
+     shell:startup, aperte Enter e coloque uma cópia do atalho nessa pasta.
+
+4. TRAZER OS DADOS DO SISTEMA ANTIGO (link do GitHub)
+   - No computador e no navegador onde as fichas foram feitas, abra o link
+     antigo e clique em "Exportar dados" (no fim da página).
+   - Leve o arquivo hotel-dados-....json para este computador (pendrive).
+   - No sistema novo, clique em "Importar dados do sistema antigo" e escolha
+     o arquivo.
+   - Depois de importar, APAGUE o arquivo .json do pendrive e dos
+     Downloads: ele contém os CPFs dos hóspedes.
+
+5. HÓSPEDES QUE VOLTAM
+   - Todo hóspede salvo numa ficha entra no cadastro.
+   - Ao digitar o CPF, o nome e o telefone são preenchidos sozinhos, e o
+     sistema mostra quantas vezes a pessoa já se hospedou.
+   - Ao digitar o nome, aparecem sugestões de quem já está cadastrado.
+
+6. RESERVAS
+   - Num quarto livre, clique em "Reservar". Preencha quem reservou, a
+     chegada, a saída e o funcionário. O quarto fica azul.
+   - Em "Diárias pagas", marque os dias que já foram pagos. O cartão do
+     quarto mostra, por exemplo, "2 de 4 diárias pagas".
+   - Quando o hóspede chegar, abra o quarto e clique em "Fazer check-in":
+     os dados da reserva vão para a ficha. Confira e clique em
+     "Salvar check-in".
+   - Para desistir, use "Cancelar reserva" (pede confirmação).
+
+7. CÓPIAS DE SEGURANÇA
+   - Todo dia o sistema guarda uma cópia do banco na pasta "backups".
+     As cópias dos últimos 30 dias ficam guardadas.
+   - Se o computador quebrar, os dados se perdem junto com ele. De tempos
+     em tempos, copie a pasta "backups" para um pendrive e guarde em lugar
+     seguro (o pendrive tem os CPFs).
+   - Para restaurar: feche a janela preta, apague o hotel.db, copie um dos
+     arquivos da pasta backups para cá e renomeie a cópia para hotel.db.
+
+8. ATUALIZAR O SISTEMA
+   - Substitua apenas index.html, servidor.py, jspdf.umd.min.js e
+     iniciar.bat. NUNCA apague nem substitua o hotel.db.
+
+PROBLEMAS
+   - "Não foi possível conectar ao sistema": a janela preta foi fechada.
+     Abra o iniciar.bat de novo e recarregue a página.
+   - A janela preta mostra erro de porta ou fecha sozinha: reinicie o
+     computador e abra o iniciar.bat de novo.

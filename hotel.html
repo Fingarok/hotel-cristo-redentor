@@ -92,6 +92,8 @@ textarea{min-height:90px;resize:vertical}
   </div>
   <div class="grid" id="grid"></div>
   <p class="hint">Os dados ficam salvos neste navegador e neste aparelho. O PDF de cada ficha é gerado pelo botão "Baixar PDF" dentro do quarto. Para usar em outro computador, os registros precisam ser copiados manualmente.</p>
+  <button id="bExportar">Exportar dados</button>
+  <p class="hint" id="msgExport" role="status"></p>
 </div>
 
 <div class="scrim" id="scrim">
@@ -383,6 +385,14 @@ $("scrimH").addEventListener("click",function(e){if(e.target===this)fecharHist()
 $("hLista").addEventListener("click",function(e){var b=e.target.closest("button");if(b){var r=itensHist[b.dataset.i];
   if(b.dataset.del){if(b.dataset.ok)apagarHist([r]);else{b.dataset.ok="1";b.textContent="Confirmar: apagar registro"}return}
   gerarPdf(r.quarto,r,$("eHist"),!r.agora)}});
+// Gera um arquivo com quartos e histórico para levar ao sistema instalado no computador do hotel.
+$("bExportar").addEventListener("click",function(){
+  var txt=JSON.stringify({sistema:"hotel",versao:1,exportado:new Date().toISOString(),quartos:data,historico:lerHist()});
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));
+  a.download="hotel-dados-"+paraCampo(new Date().toISOString()).slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  $("msgExport").textContent="Arquivo baixado. Ele contém CPFs: depois de importar no sistema novo, apague o arquivo.";
+});
 render();
 </script>
 </body>
